@@ -6,6 +6,7 @@ sys.setrecursionlimit(10000)
 
 def solve(n, grid, cons):
     full = (1 << n) - 1
+    below = [(1 << i) - 1 for i in range(n + 1)]
     domains = [full] * (n * n)
     for i, v in enumerate(grid):
         if v:
@@ -40,14 +41,14 @@ def solve(n, grid, cons):
                 for b in less[i]:
                     # i < b: i keeps values below max(b), b keeps above min(i)
                     max_b = dom[b].bit_length()
-                    allowed = (1 << (max_b - 1)) - 1
+                    allowed = below[max_b - 1]
                     if dom[i] & ~allowed:
                         dom[i] &= allowed
                         changed = True
                         if dom[i] == 0:
                             return None
                     min_i = (dom[i] & -dom[i]).bit_length()
-                    allowed_b = full & ~((1 << min_i) - 1)
+                    allowed_b = full & ~below[min_i]
                     if dom[b] & ~allowed_b:
                         dom[b] &= allowed_b
                         changed = True
